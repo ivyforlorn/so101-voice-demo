@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SO-101 · 语音驱动的机械臂抓取放置</title>
+<style>
+:root{
+  --bg:#070b12;--bg2:#0b1220;--card:rgba(255,255,255,.04);--line:rgba(255,255,255,.09);
+  --fg:#e8eef7;--dim:#8fa0b5;--acc:#5eead4;--acc2:#818cf8;--warn:#fbbf24;--red:#f87171;
+  --mono:ui-monospace,"SFMono-Regular",Consolas,"Cascadia Mono",monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:
+  radial-gradient(900px 500px at 15% -10%,rgba(94,234,212,.10),transparent 60%),
+  radial-gradient(900px 600px at 90% 0%,rgba(129,140,248,.12),transparent 55%),
+  var(--bg);color:var(--fg);
+  font:16px/1.65 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--acc)}
+.wrap{max-width:1120px;margin:0 auto;padding:0 22px}
+header{padding:22px 0;display:flex;justify-content:space-between;align-items:center}
+.brand{display:flex;gap:10px;align-items:center;font-weight:700;letter-spacing:.02em}
+.brand .logo{width:30px;height:30px;border-radius:9px;background:
+  linear-gradient(135deg,var(--acc),var(--acc2));display:grid;place-items:center;
+  color:#071018;font-size:15px;font-weight:800}
+nav a{color:var(--dim);text-decoration:none;margin-left:18px;font-size:14px}
+nav a:hover{color:var(--fg)}
+.hero{padding:70px 0 46px}
+.eyebrow{display:inline-flex;gap:8px;align-items:center;font:13px var(--mono);
+  color:var(--acc);border:1px solid rgba(94,234,212,.35);background:rgba(94,234,212,.07);
+  padding:6px 12px;border-radius:999px}
+h1{font-size:clamp(34px,5vw,56px);line-height:1.1;margin:20px 0 14px;font-weight:800;
+  letter-spacing:-.02em}
+h1 .grad{background:linear-gradient(90deg,var(--acc),var(--acc2));
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.lede{color:var(--dim);font-size:18px;max-width:760px}
+.pills{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px}
+.pill{font:13px var(--mono);color:var(--dim);border:1px solid var(--line);
+  background:var(--card);padding:7px 13px;border-radius:999px}
+.pill b{color:var(--fg);font-weight:600}
+section{padding:34px 0}
+h2{font-size:26px;margin:0 0 6px;letter-spacing:-.01em}
+.sub{color:var(--dim);margin:0 0 24px;font-size:15px}
+.grid{display:grid;gap:14px}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g2{grid-template-columns:1.15fr .85fr}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.card h3{margin:0 0 8px;font-size:16px}
+.card p{margin:0;color:var(--dim);font-size:14px}
+.flow{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.step{flex:1 1 130px;background:var(--card);border:1px solid var(--line);
+  border-radius:13px;padding:14px 14px}
+.step .n{font:12px var(--mono);color:var(--acc)}
+.step .t{font-weight:650;margin-top:5px;font-size:15px}
+.step .d{color:var(--dim);font-size:12.5px;margin-top:4px;line-height:1.45}
+.arrow{color:var(--acc);font-size:18px;opacity:.7}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th,td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--line);
+  vertical-align:top}
+th{color:var(--dim);font-weight:600;font-size:12.5px;text-transform:uppercase;
+  letter-spacing:.06em}
+td code,.cmd{font-family:var(--mono);font-size:13px;color:var(--acc);
+  background:rgba(94,234,212,.08);border:1px solid rgba(94,234,212,.18);
+  padding:2px 7px;border-radius:6px;white-space:nowrap}
+td .say{color:var(--fg)}
+td .beh{color:var(--dim);font-size:13px}
+.cat{font:12px var(--mono);color:var(--acc2);letter-spacing:.08em;
+  text-transform:uppercase;margin:26px 0 8px}
+.cat:first-child{margin-top:0}
+.note{border-left:3px solid var(--warn);background:rgba(251,191,36,.07);
+  padding:12px 16px;border-radius:0 10px 10px 0;color:#e9d9a8;font-size:14px}
+.mock{background:#0a0f17;border:1px solid var(--line);border-radius:16px;
+  overflow:hidden;font-family:var(--mono);font-size:12.5px}
+.mock .bar{display:flex;gap:7px;padding:11px 14px;border-bottom:1px solid var(--line);
+  background:#0d1420;align-items:center}
+.mock .d{width:10px;height:10px;border-radius:50%;background:#334155}
+.mock .body{padding:16px}
+.mock .row{display:flex;gap:12px;align-items:center;padding:7px 0}
+.dot{width:11px;height:11px;border-radius:50%;background:#3fb950;
+  box-shadow:0 0 12px rgba(63,185,80,.8)}
+.k{color:var(--dim);min-width:76px}
+.v{color:var(--fg)}
+.mock .log{margin-top:12px;background:#060a10;border:1px solid var(--line);
+  border-radius:10px;padding:11px;color:#93a4b8;line-height:1.7;max-height:170px;overflow:hidden}
+.mock .green{color:#4ade80}.mock .amber{color:#fbbf24}.mock .blue{color:#7dd3fc}
+.tl{display:grid;gap:12px;counter-reset:s}
+.tl .item{display:flex;gap:14px;align-items:flex-start;background:var(--card);
+  border:1px solid var(--line);border-radius:14px;padding:15px 17px}
+.tl .num{flex:0 0 28px;height:28px;border-radius:9px;background:
+  linear-gradient(135deg,var(--acc),var(--acc2));color:#071018;font-weight:800;
+  display:grid;place-items:center;font-size:14px}
+.tl .item b{display:block;margin-bottom:2px}
+.tl .item span{color:var(--dim);font-size:14px}
+footer{border-top:1px solid var(--line);margin-top:40px;padding:26px 0 40px;
+  color:var(--dim);font-size:13px;line-height:1.7}
+.tag{display:inline-block;font:12px var(--mono);color:var(--dim);
+  border:1px solid var(--line);border-radius:7px;padding:3px 8px;margin:3px 4px 0 0}
+@media(max-width:860px){.g3{grid-template-columns:1fr}.g2{grid-template-columns:1fr}
+ nav{display:none}.hero{padding-top:44px}}
+</style>
+</head>
+<body>
+
+<header class="wrap">
+  <div class="brand"><span class="logo">S</span>SO-101 · Voice → ACT</div>
+  <nav>
+    <a href="#arch">架构</a><a href="#commands">指令</a>
+    <a href="#demo">演示流程</a><a href="#ui">界面</a>
+  </nav>
+</header>
+
+<main class="wrap">
+
+<section class="hero">
+  <span class="eyebrow">● 离线语音 · 本地推理 · 无云端</span>
+  <h1>用一句话，让机械臂<br><span class="grad">抓起、搬运、放进盒子</span></h1>
+  <p class="lede">
+    SO-101 六自由度机械臂 · Seeed voice_arm 语音管线 · LeRobot ACT 模仿学习策略。
+    唤醒词、语音识别、意图解析、动作执行全部在本机完成；
+    ACT 策略从双视角画面和关节状态直接输出动作。
+  </p>
+  <div class="pills">
+    <span class="pill">唤醒词 <b>Hey Jarvis</b></span>
+    <span class="pill">STT <b>whisper.cpp</b></span>
+    <span class="pill">策略 <b>ACT · 20 集示教</b></span>
+    <span class="pill">控制 <b>10 Hz · COM9</b></span>
+    <span class="pill">相机 <b>前视 + 腕视</b></span>
+  </div>
+</section>
+
+<section id="arch">
+  <h2>系统架构</h2>
+  <p class="sub">一句话从麦克风走到机械臂，链路全部离线。</p>
+  <div class="flow">
+    <div class="step"><div class="n">01</div><div class="t">唤醒</div>
+      <div class="d">openWakeWord 常驻监听，检测 "hey jarvis"，释放麦克风</div></div>
+    <span class="arrow">→</span>
+    <div class="step"><div class="n">02</div><div class="t">录音 + 转写</div>
+      <div class="d">录 5 秒，whisper.cpp 本地转写为文本</div></div>
+    <span class="arrow">→</span>
+    <div class="step"><div class="n">03</div><div class="t">意图解析</div>
+      <div class="d">离线规则：任务 / 夹爪 / 关节 / 安全指令</div></div>
+    <span class="arrow">→</span>
+    <div class="step"><div class="n">04</div><div class="t">技能执行</div>
+      <div class="d">ACT 抓放，或关节 / 夹爪直接控制</div></div>
+    <span class="arrow">→</span>
+    <div class="step"><div class="n">05</div><div class="t">机械臂</div>
+      <div class="d">串口 1 Mbps，六关节，带安全限幅</div></div>
+    <span class="arrow">→</span>
+    <div class="step"><div class="n">06</div><div class="t">语音反馈</div>
+      <div class="d">Windows 本地 TTS 播报执行结果</div></div>
+  </div>
+</section>
+
+<section id="commands">
+  <h2>支持的语音指令</h2>
+  <p class="sub">先唤 "Hey Jarvis"，再说下面任意一句。英文示例为实际识别文本。</p>
+
+  <div class="cat">完整任务 · ACT 策略</div>
+  <table>
+    <tr><th style="width:52%">说法</th><th>行为</th></tr>
+    <tr><td><span class="say">“pick up the tin” · “pick up the candy” · “pick it up”</span></td>
+        <td class="beh">策略抓取 → 搬运 → 放入透明容器 → 回到初始姿态</td></tr>
+    <tr><td><span class="say">“pick and place” · “grab the tin” · “grab the candy”</span></td>
+        <td class="beh">同上</td></tr>
+    <tr><td><span class="say">“take up the tin” · “make up the tin”</span>
+        <span class="beh" style="font-size:12px">（麦克风 /p/→/t/、Whisper 容错）</span></td>
+        <td class="beh">同上</td></tr>
+  </table>
+
+  <div class="cat">分步执行</div>
+  <table>
+    <tr><td><span class="say">“pick only” · “only pick” · “just pick”</span></td>
+        <td class="beh">只抓取并保持夹住，不放置</td></tr>
+    <tr><td><span class="say">“place it” · “place the tin” · “put it down” · “continue”</span></td>
+        <td class="beh">从当前位姿继续放置（不重新抓取）</td></tr>
+  </table>
+
+  <div class="cat">夹爪</div>
+  <table>
+    <tr><td><span class="say">“open the gripper” · “release the gripper” · “let go”</span></td>
+        <td class="beh">张开到 90%</td></tr>
+    <tr><td><span class="say">“close the gripper” · “grip” · “hold”</span></td>
+        <td class="beh">闭合到 5%</td></tr>
+    <tr><td><span class="say">“set the gripper halfway” · “fifty percent”</span></td>
+        <td class="beh">开到 50%</td></tr>
+    <tr><td><span class="say">“gripper open to 30 percent”</span></td>
+        <td class="beh">开到指定百分比（0–100）</td></tr>
+  </table>
+
+  <div class="cat">关节微调</div>
+  <table>
+    <tr><td><span class="say">“motor three negative ten degrees” · “move elbow negative ten degrees”</span></td>
+        <td class="beh">肘关节减 10°（单次 0–30°，带限位）</td></tr>
+    <tr><td><span class="say">“shoulder pan positive five degrees” · “motor one plus five degrees”</span></td>
+        <td class="beh">底座正方向 5°</td></tr>
+  </table>
+  <p class="sub" style="margin-top:10px">
+    关节编号／名称：<span class="cmd">1 base</span>
+    <span class="cmd">2 shoulder</span>
+    <span class="cmd">3 elbow</span>
+    <span class="cmd">4 wrist flex</span>
+    <span class="cmd">6 gripper</span>。
+    方向词：positive／plus／increase、negative／minus／decrease。
+  </p>
+
+  <div class="cat">复合与安全</div>
+  <table>
+    <tr><td><span class="say">“stand up and open the arm”</span></td>
+        <td class="beh">站起并张开夹爪（协调动作）</td></tr>
+    <tr><td><span class="say">“turn around” · “rotate the base”</span></td>
+        <td class="beh">底座转 10°</td></tr>
+    <tr><td><span class="say">“stop” · “release” · “release torque” · “torque off”</span></td>
+        <td class="beh">卸力（<b style="color:#fca5a5">手臂会塌下</b>，不是保持力矩停止）</td></tr>
+  </table>
+
+  <p class="note" style="margin-top:22px">
+    安全设计：只识别明确的安全动作；“pick” 必须带明确物体才启动策略；
+    关节微调单次 ≤30° 并受校准限位约束；ACT 执行期间其它指令会被拒绝。
+  </p>
+</section>
+
+<section id="demo">
+  <h2>演示流程</h2>
+  <p class="sub">一段约 30 秒的完整抓取放置。</p>
+  <div class="tl">
+    <div class="item"><span class="num">1</span><div><b>摆放场景</b>
+      <span>糖盒放在台面标记位，透明容器放在放置点，机械臂回到初始姿态。</span></div></div>
+    <div class="item"><span class="num">2</span><div><b>唤醒</b>
+      <span>说 “Hey Jarvis”，控制台状态灯从“监听中”变为“已唤醒”。</span></div></div>
+    <div class="item"><span class="num">3</span><div><b>下指令</b>
+      <span>说 “pick up the tin”，页面实时显示识别文本与意图 <code>pick_and_place</code>。</span></div></div>
+    <div class="item"><span class="num">4</span><div><b>执行</b>
+      <span>ACT 策略用前视 + 腕视画面与关节状态，10 Hz 输出动作：夹住糖盒 → 搬运 →
+      在容器上方松爪 → 安全抬升回位。</span></div></div>
+    <div class="item"><span class="num">5</span><div><b>反馈</b>
+      <span>本地 TTS 播报，控制台日志显示完整轨迹与耗时。</span></div></div>
+  </div>
+</section>
+
+<section id="ui">
+  <h2>控制台界面</h2>
+  <p class="sub">实时显示唤醒、识别、意图和执行日志；所有推理在本机完成。</p>
+  <div class="grid g2">
+    <div class="mock">
+      <div class="bar"><span class="d"></span><span class="d"></span><span class="d"></span>
+        <span style="margin-left:8px;color:#64748b">SO-101 语音控制台</span></div>
+      <div class="body">
+        <div class="row"><span class="dot"></span><b>已唤醒</b>
+          <span style="color:#64748b;margin-left:auto">已运行 12 s</span></div>
+        <div class="row"><span class="k">识别文本</span><span class="v">“pick up the tin”</span></div>
+        <div class="row"><span class="k">意图</span><span class="v">pick_and_place</span></div>
+        <div class="row"><span class="k">播报</span>
+          <span class="v">“Starting the grasp. Please stand clear of the arm.”</span></div>
+        <div class="log">
+          <div class="green">[WakeWord] Detected! confidence=0.98</div>
+          <div class="blue">[STT/Local] Heard: 'pick up the tin.' in 2.7s</div>
+          <div class="amber">[ACT] launching l1_chunk.py --place-at 80 ...</div>
+          <div class="green">[ACT] completed in 34 s</div>
+        </div>
+      </div>
+    </div>
+    <div class="grid">
+      <div class="card"><h3>语音优先</h3>
+        <p>一句话触发完整的抓放任务；识别出错时用同义说法即可（“make up the tin” 也能识别）。</p></div>
+      <div class="card"><h3>可解释</h3>
+        <p>页面同时展示识别文本、解析出的意图和底层脚本日志，每一步都可追溯。</p></div>
+      <div class="card"><h3>安全边界</h3>
+        <p>本页为静态展示。真正驱动机械臂的控制台只在 127.0.0.1 本机运行，不对外开放。</p></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>技术栈</h2>
+  <p class="sub"></p>
+  <div>
+    <span class="tag">Python 3.11 / 3.12</span>
+    <span class="tag">LeRobot 0.4.4</span>
+    <span class="tag">ACT · 6k steps</span>
+    <span class="tag">PyTorch (CPU)</span>
+    <span class="tag">OpenCV</span>
+    <span class="tag">whisper.cpp</span>
+    <span class="tag">openWakeWord</span>
+    <span class="tag">Windows SAPI TTS</span>
+    <span class="tag">Feetech STS3215 · 1 Mbps</span>
+    <span class="tag">SO-101 6-DoF</span>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <b style="color:#c9d6e3">SO-101 · Voice → ACT</b> — 语音驱动的机械臂抓取放置。
+    策略由 20 集人类示教训练；语音、识别、推理全部离线，无云端依赖。<br>
+    本页面为静态展示页；机器人控制界面出于安全考虑仅在本机运行。
+  </div>
+</footer>
+
+</body>
+</html>
