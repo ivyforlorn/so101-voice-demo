@@ -180,20 +180,20 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding:26px 0 40px;
 
   <div class="cat">夹爪</div>
   <table>
-    <tr><td><span class="say">“open the gripper” · “release the gripper” · “let go”</span></td>
+    <tr><td><span class="say">“open the gripper” · “release the gripper”</span></td>
         <td class="beh">张开到 90%</td></tr>
-    <tr><td><span class="say">“close the gripper” · “grip” · “hold”</span></td>
+    <tr><td><span class="say">“close the gripper”</span></td>
         <td class="beh">闭合到 5%</td></tr>
-    <tr><td><span class="say">“set the gripper halfway” · “fifty percent”</span></td>
+    <tr><td><span class="say">“set the gripper halfway”</span></td>
         <td class="beh">开到 50%</td></tr>
     <tr><td><span class="say">“gripper open to 30 percent”</span></td>
-        <td class="beh">开到指定百分比（0–100）</td></tr>
+        <td class="beh">开到指定百分比（单次与当前值相差 ≤10%）</td></tr>
   </table>
 
   <div class="cat">关节微调</div>
   <table>
     <tr><td><span class="say">“motor three negative ten degrees” · “move elbow negative ten degrees”</span></td>
-        <td class="beh">肘关节减 10°（单次 0–30°，带限位）</td></tr>
+        <td class="beh">肘关节减 10°（单次 ≤10°，带限位）</td></tr>
     <tr><td><span class="say">“shoulder pan positive five degrees” · “motor one plus five degrees”</span></td>
         <td class="beh">底座正方向 5°</td></tr>
   </table>
@@ -218,7 +218,8 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding:26px 0 40px;
 
   <p class="note" style="margin-top:22px">
     安全设计：只识别明确的安全动作；“pick” 必须带明确物体才启动策略；
-    关节微调单次 ≤30° 并受校准限位约束；ACT 执行期间其它指令会被拒绝。
+    直接控制单次最多移动 <b>10° / 10%</b>，并受校准限位约束；ACT 执行期间其它指令会被拒绝。
+    夹爪类说法必须包含 “gripper” 一词（如 “release the gripper”），单独说 “let go” 不会被识别。
   </p>
 </section>
 
