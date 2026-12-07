@@ -6,15 +6,15 @@
 <title>SO-101 · 语音驱动的机械臂抓取放置</title>
 <style>
 :root{
-  --bg:#070b12;--bg2:#0b1220;--card:rgba(255,255,255,.04);--line:rgba(255,255,255,.09);
-  --fg:#e8eef7;--dim:#8fa0b5;--acc:#5eead4;--acc2:#818cf8;--warn:#fbbf24;--red:#f87171;
+  --bg:#f6f8fc;--bg2:#eef2f9;--card:#ffffff;--line:#e3e9f2;
+  --fg:#0f172a;--dim:#5b6b7f;--acc:#0f766e;--acc2:#4f46e5;--warn:#b45309;--red:#b91c1c;
   --mono:ui-monospace,"SFMono-Regular",Consolas,"Cascadia Mono",monospace;
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;background:
-  radial-gradient(900px 500px at 15% -10%,rgba(94,234,212,.10),transparent 60%),
-  radial-gradient(900px 600px at 90% 0%,rgba(129,140,248,.12),transparent 55%),
+  radial-gradient(900px 500px at 15% -10%,rgba(13,148,136,.07),transparent 60%),
+  radial-gradient(900px 600px at 90% 0%,rgba(99,102,241,.08),transparent 55%),
   var(--bg);color:var(--fg);
   font:16px/1.65 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
   -webkit-font-smoothing:antialiased}
@@ -29,7 +29,7 @@ nav a{color:var(--dim);text-decoration:none;margin-left:18px;font-size:14px}
 nav a:hover{color:var(--fg)}
 .hero{padding:70px 0 46px}
 .eyebrow{display:inline-flex;gap:8px;align-items:center;font:13px var(--mono);
-  color:var(--acc);border:1px solid rgba(94,234,212,.35);background:rgba(94,234,212,.07);
+  color:var(--acc);border:1px solid rgba(13,148,136,.28);background:rgba(13,148,136,.07);
   padding:6px 12px;border-radius:999px}
 h1{font-size:clamp(34px,5vw,56px);line-height:1.1;margin:20px 0 14px;font-weight:800;
   letter-spacing:-.02em}
@@ -46,7 +46,8 @@ h2{font-size:26px;margin:0 0 6px;letter-spacing:-.01em}
 .grid{display:grid;gap:14px}
 .g3{grid-template-columns:repeat(3,1fr)}
 .g2{grid-template-columns:1.15fr .85fr}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;
+  box-shadow:0 1px 2px rgba(15,23,42,.04),0 10px 30px -18px rgba(15,23,42,.18)}
 .card h3{margin:0 0 8px;font-size:16px}
 .card p{margin:0;color:var(--dim);font-size:14px}
 .flow{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
@@ -62,29 +63,30 @@ th,td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--line);
 th{color:var(--dim);font-weight:600;font-size:12.5px;text-transform:uppercase;
   letter-spacing:.06em}
 td code,.cmd{font-family:var(--mono);font-size:13px;color:var(--acc);
-  background:rgba(94,234,212,.08);border:1px solid rgba(94,234,212,.18);
+  background:rgba(13,148,136,.07);border:1px solid rgba(13,148,136,.2);
   padding:2px 7px;border-radius:6px;white-space:nowrap}
 td .say{color:var(--fg)}
 td .beh{color:var(--dim);font-size:13px}
 .cat{font:12px var(--mono);color:var(--acc2);letter-spacing:.08em;
   text-transform:uppercase;margin:26px 0 8px}
 .cat:first-child{margin-top:0}
-.note{border-left:3px solid var(--warn);background:rgba(251,191,36,.07);
-  padding:12px 16px;border-radius:0 10px 10px 0;color:#e9d9a8;font-size:14px}
-.mock{background:#0a0f17;border:1px solid var(--line);border-radius:16px;
-  overflow:hidden;font-family:var(--mono);font-size:12.5px}
+.note{border-left:3px solid var(--warn);background:rgba(245,158,11,.10);
+  padding:12px 16px;border-radius:0 10px 10px 0;color:#92400e;font-size:14px}
+.mock{background:#fff;border:1px solid var(--line);border-radius:16px;
+  overflow:hidden;font-family:var(--mono);font-size:12.5px;
+  box-shadow:0 1px 2px rgba(15,23,42,.04),0 18px 40px -24px rgba(15,23,42,.25)}
 .mock .bar{display:flex;gap:7px;padding:11px 14px;border-bottom:1px solid var(--line);
-  background:#0d1420;align-items:center}
-.mock .d{width:10px;height:10px;border-radius:50%;background:#334155}
+  background:#f1f5f9;align-items:center}
+.mock .d{width:10px;height:10px;border-radius:50%;background:#cbd5e1}
 .mock .body{padding:16px}
 .mock .row{display:flex;gap:12px;align-items:center;padding:7px 0}
-.dot{width:11px;height:11px;border-radius:50%;background:#3fb950;
-  box-shadow:0 0 12px rgba(63,185,80,.8)}
+.dot{width:11px;height:11px;border-radius:50%;background:#22c55e;
+  box-shadow:0 0 12px rgba(34,197,94,.55)}
 .k{color:var(--dim);min-width:76px}
 .v{color:var(--fg)}
-.mock .log{margin-top:12px;background:#060a10;border:1px solid var(--line);
-  border-radius:10px;padding:11px;color:#93a4b8;line-height:1.7;max-height:170px;overflow:hidden}
-.mock .green{color:#4ade80}.mock .amber{color:#fbbf24}.mock .blue{color:#7dd3fc}
+.mock .log{margin-top:12px;background:#f8fafc;border:1px solid var(--line);
+  border-radius:10px;padding:11px;color:#475569;line-height:1.7;max-height:170px;overflow:hidden}
+.mock .green{color:#15803d}.mock .amber{color:#b45309}.mock .blue{color:#0369a1}
 .tl{display:grid;gap:12px;counter-reset:s}
 .tl .item{display:flex;gap:14px;align-items:flex-start;background:var(--card);
   border:1px solid var(--line);border-radius:14px;padding:15px 17px}
